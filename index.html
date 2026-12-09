@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Match Ticket Booking</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      color: #172033;
+      background: #f3f6fb;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      padding: 48px 20px;
+    }
+
+    main {
+      width: min(100%, 920px);
+      margin: 0 auto;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: clamp(1.8rem, 4vw, 2.5rem);
+    }
+
+    .intro {
+      margin: 0 0 28px;
+      color: #5b6578;
+    }
+
+    .booking-layout {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 20px;
+      align-items: start;
+    }
+
+    .card {
+      padding: 24px;
+      border: 1px solid #e1e7f0;
+      border-radius: 16px;
+      background: #fff;
+      box-shadow: 0 8px 24px rgb(23 32 51 / 6%);
+    }
+
+    h2 {
+      margin: 0 0 20px;
+      font-size: 1.25rem;
+    }
+
+    .field {
+      margin-bottom: 18px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 7px;
+      font-weight: 650;
+    }
+
+    select,
+    input {
+      width: 100%;
+      min-height: 44px;
+      padding: 9px 12px;
+      border: 1px solid #cbd4e2;
+      border-radius: 8px;
+      background: #fff;
+      color: inherit;
+      font: inherit;
+    }
+
+    select:focus,
+    input:focus {
+      outline: 3px solid rgb(37 99 235 / 20%);
+      border-color: #2563eb;
+    }
+
+    .hint,
+    .empty-state {
+      color: #687386;
+      font-size: 0.9rem;
+    }
+
+    .hint {
+      margin: 7px 0 0;
+    }
+
+    .summary-list {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 12px;
+      margin: 0;
+    }
+
+    .summary-list dt {
+      color: #5b6578;
+    }
+
+    .summary-list dd {
+      margin: 0;
+      font-weight: 600;
+      text-align: right;
+    }
+
+    .total-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      margin-top: 20px;
+      padding-top: 18px;
+      border-top: 1px solid #e1e7f0;
+      font-size: 1.2rem;
+      font-weight: 750;
+    }
+
+    .toast {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      z-index: 1;
+      max-width: min(360px, calc(100vw - 40px));
+      padding: 13px 17px;
+      border-radius: 10px;
+      background: #172033;
+      color: #fff;
+      box-shadow: 0 8px 24px rgb(23 32 51 / 20%);
+    }
+
+    .toast[hidden] {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Match Ticket Booking</h1>
+    <p class="intro">Choose your match, stand, and ticket quantity to see your booking total.</p>
+
+    <div class="booking-layout">
+      <form class="card" id="booking-form">
+        <h2>Choose your tickets</h2>
+
+        <div class="field">
+          <label for="match">Match</label>
+          <select id="match" name="match" required>
+            <option value="" selected disabled>Select a match</option>
+            <option value="group" data-price="50">Group Match — $50 base</option>
+            <option value="semi" data-price="80">Semi-final — $80 base</option>
+            <option value="final" data-price="120">Final — $120 base</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="stand">Stand category</label>
+          <select id="stand" name="stand" required>
+            <option value="" selected disabled>Select a stand</option>
+            <option value="general" data-price="0">General — $0 add-on</option>
+            <option value="premium" data-price="30">Premium — $30 add-on</option>
+            <option value="vip" data-price="70">VIP — $70 add-on</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="quantity">Ticket quantity</label>
+          <input id="quantity" name="quantity" type="number" min="1" max="10" value="1" required>
+          <p class="hint">Choose between 1 and 10 tickets.</p>
+        </div>
+      </form>
+
+      <section class="card" aria-labelledby="summary-heading" aria-live="polite">
+        <h2 id="summary-heading">Booking Summary</h2>
+        <p id="summary-empty" class="empty-state">Select a match and stand category to see your booking.</p>
+        <dl id="summary-details" class="summary-list" hidden>
+          <dt>Match</dt>
+          <dd id="summary-match"></dd>
+          <dt>Stand</dt>
+          <dd id="summary-stand"></dd>
+          <dt>Quantity</dt>
+          <dd id="summary-quantity"></dd>
+          <dt>Price per ticket</dt>
+          <dd id="summary-unit-price"></dd>
+        </dl>
+        <div class="total-row">
+          <span>Total</span>
+          <span id="summary-total" data-testid="summary-total">—</span>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+  <script src="app.js"></script>
+</body>
+</html>
